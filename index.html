@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>(*/ω＼*) </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffd6e0, #ffb6c1, #f8c8e0);
+            font-family: "宋体", "微软雅黑", serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 80px 0 40px; /* 顶部增加大边距，避开右上角播放器 */
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* ========== 替换后的花瓣样式（取自你提供的参考代码） ========== */
+        .petal {
+            position: fixed;
+            border-radius: 50% 0 50% 50%;
+            opacity: 0.7;
+            animation: fall linear infinite;
+            pointer-events: none;
+            z-index: 10; /* 花瓣在书信上方 */
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* 情书信封卡片 */
+        .letter-box {
+            width: 90%;
+            max-width: 600px;
+            max-height: 85vh;
+            background: #fff8fa;
+            padding: 50px 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(220, 80, 130, 0.25);
+            position: relative;
+            border: 2px solid #ffc0d3;
+            overflow-y: auto;
+            z-index: 5;
+        }
+        .letter-box::-webkit-scrollbar {
+            width: 4px;
+        }
+        .letter-box::-webkit-scrollbar-thumb {
+            background: #ffb6c1;
+            border-radius: 4px;
+        }
+
+        /* 跳动爱心标题 */
+        .heart-title {
+            text-align: center;
+            font-size: 28px;
+            color: #d6336c;
+            margin-bottom: 30px;
+            animation: beat 1.2s infinite ease-in-out;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .heart {
+            color: #ff2b6b;
+        }
+
+        .content {
+            font-size: 17px;
+            line-height: 2;
+            color: #444;
+            letter-spacing: 1px;
+            white-space: pre-wrap;
+        }
+
+        .sign {
+            margin-top: 40px;
+            text-align: right;
+            font-size: 16px;
+            color: #777;
+        }
+
+        .decorate {
+            text-align: center;
+            margin-top: 35px;
+            font-size: 22px;
+            color: #ff7096;
+            letter-spacing: 8px;
+        }
+
+        /* 音乐播放器 - 右上角极简无文字版 */
+        .music-player {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            background: rgba(255, 240, 245, 0.85);
+            backdrop-filter: blur(4px);
+            padding: 6px 10px;
+            border-radius: 99px;
+            box-shadow: 0 4px 16px rgba(200, 80, 120, 0.25);
+            border: 1px solid #ffc0d3;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 999;
+            transition: 0.3s;
+            cursor: default;
+            user-select: none;
+        }
+        .music-player:hover {
+            background: rgba(255, 235, 240, 0.95);
+            box-shadow: 0 6px 20px rgba(200, 80, 120, 0.35);
+        }
+        .music-player button {
+            background: #ffb0c3;
+            border: none;
+            color: #5f2a3a;
+            font-size: 16px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(180, 70, 100, 0.2);
+        }
+        .music-player button:hover {
+            background: #ff8fb4;
+            color: #2f1420;
+            transform: scale(1.04);
+        }
+        .music-player .emoji-icon {
+            font-size: 16px;
+            line-height: 1;
+            color: #a0425a;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding-top: 70px;
+            }
+            .letter-box {
+                padding: 30px 20px;
+            }
+            .heart-title {
+                font-size: 22px;
+            }
+            .content {
+                font-size: 15px;
+            }
+            .music-player {
+                top: 10px;
+                right: 10px;
+                padding: 4px 8px;
+                gap: 6px;
+            }
+            .music-player button {
+                width: 24px;
+                height: 24px;
+                font-size: 14px;
+            }
+            .music-player .emoji-icon {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="petals"></div>
+
+    <div class="letter-box">
+        <div class="heart-title">
+            <span class="heart">❤</span>\小源/<span class="heart">❤</span>
+        </div>
+        <div class="content" id="text"></div>
+        <div class="sign">
+            Mr.泽<br>
+            2026.6.19
+            <span id="date"></span>
+        </div>
+        <div class="decorate">✿ ❀ ✿ ❀ ✿</div>
+    </div>
+
+    <div class="music-player" id="musicPlayer">
+        <span class="emoji-icon">🎵</span>
+        <button id="playBtn" title="播放/暂停">▶</button>
+    </div>
+
+    <script>
+        // ---- 情书打字 ----
+        const letterText = `见字如面：
+
+执笔难书念与思，娥眉代我寄幽辞。
+
+我们相识已近一个月了，时光荏苒。
+想说的话反反复复，想念的句说不出口。
+词不达意，情愫难提。
+
+即使什么都不做，和你电话的每个晚上都会很开心。
+想和你聊很多话题，想认识更多面、更立体的你。
+想和你讨论宇宙和天空，或是沙滩里的碎石和人生。
+
+和你认识真的很幸运。
+如果可以的话，我想一直在你身边。
+吞掉你的烦躁和焦虑，吃下你所有的不安。
+
+送你的小礼物，我不知道你会不会喜欢。
+只是希望我不在的时候
+你的难过、孤单有个陪伴。
+
+祝宝宝天天开心。`;
+
+        const textDom = document.getElementById("text");
+        let index = 0;
+        function typeWrite() {
+            if (index < letterText.length) {
+                textDom.innerHTML += letterText.charAt(index);
+                index++;
+                setTimeout(typeWrite, 80);
+            }
+        }
+
+        // ========== 替换后的花瓣生成逻辑（取自参考代码） ==========
+        function createPetal() {
+            const petal = document.createElement("div");
+            petal.className = "petal";
+            petal.style.left = Math.random() * 100 + "vw";
+            petal.style.animationDuration = (Math.random() * 4 + 3) + "s";
+            // 随机大小
+            petal.style.width = (Math.random() * 12 + 8) + 'px';
+            petal.style.height = (Math.random() * 12 + 8) + 'px';
+            // 随机粉色系花瓣
+            petal.style.background = `hsl(${340 + Math.random() * 20}, 80%, 75%)`;
+            document.getElementById("petals").appendChild(petal);
+            setTimeout(() => petal.remove(), 7000);
+        }
+        setInterval(createPetal, 200);
+
+        window.onload = typeWrite;
+
+        // ---- 🎵 舒缓背景音乐 ----
+        let audioCtx = null;
+        let isPlaying = false;
+        let nextNoteTime = 0;
+        let timerID = null;
+
+        const notes = [
+            523.25, 587.33, 659.25, 698.46,
+            783.99, 880.00, 987.77, 1046.50
+        ];
+
+        const melody = [
+            { pitch: 0, dur: 0.6 },
+            { pitch: 2, dur: 0.6 },
+            { pitch: 4, dur: 0.6 },
+            { pitch: 5, dur: 1.0 },
+            { pitch: 4, dur: 0.6 },
+            { pitch: 2, dur: 0.6 },
+            { pitch: 0, dur: 1.0 },
+            { pitch: 1, dur: 0.6 },
+            { pitch: 3, dur: 0.6 },
+            { pitch: 5, dur: 0.6 },
+            { pitch: 6, dur: 1.0 },
+            { pitch: 5, dur: 0.6 },
+            { pitch: 3, dur: 0.6 },
+            { pitch: 1, dur: 1.0 },
+            { pitch: 4, dur: 0.6 },
+            { pitch: 6, dur: 0.6 },
+            { pitch: 7, dur: 1.0 },
+            { pitch: 6, dur: 0.6 },
+            { pitch: 4, dur: 0.6 },
+            { pitch: 2, dur: 1.0 },
+            { pitch: 0, dur: 1.0 },
+        ];
+
+        let currentNoteIndex = 0;
+
+        function playNote(time, pitchIndex, duration) {
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(notes[pitchIndex] || 440, time);
+
+                gain.gain.setValueAtTime(0.04, time);
+                gain.gain.exponentialRampToValueAtTime(0.06, time + duration * 0.3);
+                gain.gain.exponentialRampToValueAtTime(0.03, time + duration * 0.7);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(time);
+                osc.stop(time + duration + 0.08);
+            } catch (e) {}
+        }
+
+        function scheduleNextNote() {
+            if (!isPlaying || !audioCtx) return;
+            const tempo = 72;
+            const secondsPerBeat = 60 / tempo;
+            const note = melody[currentNoteIndex];
+            const duration = note.dur * secondsPerBeat;
+
+            const now = audioCtx.currentTime;
+            if (nextNoteTime < now) nextNoteTime = now + 0.08;
+
+            playNote(nextNoteTime, note.pitch, duration);
+            nextNoteTime += duration;
+            currentNoteIndex = (currentNoteIndex + 1) % melody.length;
+
+            const nextInterval = (nextNoteTime - audioCtx.currentTime) * 1000;
+            timerID = setTimeout(scheduleNextNote, Math.max(50, nextInterval));
+        }
+
+        function startMusic() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (isPlaying) return;
+
+            isPlaying = true;
+            currentNoteIndex = 0;
+            nextNoteTime = audioCtx.currentTime + 0.2;
+            scheduleNextNote();
+            document.getElementById('playBtn').textContent = '⏸';
+        }
+
+        function stopMusic() {
+            isPlaying = false;
+            if (timerID) clearTimeout(timerID);
+            timerID = null;
+            document.getElementById('playBtn').textContent = '▶';
+        }
+
+        function toggleMusic() {
+            if (!audioCtx) return startMusic();
+            isPlaying ? stopMusic() : startMusic();
+        }
+
+        document.getElementById('playBtn').addEventListener('click', e => {
+            e.stopPropagation();
+            toggleMusic();
+        });
+        document.getElementById('musicPlayer').addEventListener('dblclick', toggleMusic);
+
+        document.addEventListener('click', () => {
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        });
+    </script>
+</body>
+</html>
